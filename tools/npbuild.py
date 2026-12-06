@@ -222,6 +222,51 @@ def check_pages(ops, english, label):
     return problems
 
 
+TUT_RESTORE_CMD = None   # set by main(): number of the added "restore window tiles" tutorial command
+
+
+def tutorial_dispatch(d):
+    """(JSR operand offset, table offset, command count, DMA-queue alloc, DMA-queue commit) of the tutorial interpreter."""
+    c1 = d[0x10000:0x20000]
+    m = re.search(rb'\xbf(..)(.)\x29\xff\x00\x0a\xaa\xfc(..)', c1, re.S)
+    op = 0x10000 + m.end() - 2
+    tbl = 0x10000 | struct.unpack('<H', m.group(3))[0]
+    ncmd = (struct.unpack_from('<H', d, tbl)[0] - (tbl & 0xFFFF)) // 2
+    qa = re.search(rb'\x22(...)\xa0\x00\x00\xa9\x00\x14\x97\x01', c1).group(1)
+    qc = re.search(rb'\xa9\x00\x62\x97\x01\x22(...)', c1).group(1)
+    return op, tbl, ncmd, qa, qc
+
+
+def tutorial_restore_command(rom, c1, game_sheet):
+    """How to Play demos (GAME OVER, Versus, ? Start) leave their graphics in sprite tiles 0x80-0xDF and the tutorial
+    never reloads them, so English window text there showed garbage (issue #7). New command TUT_RESTORE_CMD
+    re-decompresses the game sheet and queues a DMA of tiles 0xB0-0xDF; tutorial_script() runs it before each window."""
+    op, tbl, ncmd, qa, qc = tutorial_dispatch(rom.orig)
+    assert TUT_RESTORE_CMD == ncmd
+    # the sheet's (relocated) address, read back from a repointed PEA call site
+    q = next(p for kind, p in rom.blob_refs(game_sheet) if kind == 'pea')
+    bank, lo, hi = rom.d[q + 7], rom.d[q + 10], rom.d[q + 11]
+    t0, t1 = 0xB0, 0xE0
+    code = bytes([0x0B, 0x48, 0x48, 0x3B, 0x5B,                 # PHD PHA PHA TSC TCD (like command 0x25)
+                  0xF4, 0x7F, 0x00, 0xF4, 0x00, 0x10,           # PEA $007F / PEA $1000 (destination 7F:1000)
+                  0xF4, bank, 0x00, 0xF4, lo, hi,               # PEA bank / PEA addr (game sheet)
+                  0xA9]) + struct.pack('<H', t1 * 32) + V.LZ_JSL + bytes([   # LDA #len; JSL decompress
+                  0x3B, 0x18, 0x69, 0x08, 0x00, 0x1B,           # TSC CLC ADC #8 TCS
+                  0x22]) + qa + bytes([0xA0, 0x00, 0x00,        # JSL queue-alloc; LDY #0
+                  0xA9]) + struct.pack('<H', 0x1000 + t0 * 32) + bytes([0x97, 0x01, 0xC8, 0xC8,   # source 7F:xxxx
+                  0xA9, 0x7F, 0x00, 0x97, 0x01, 0xC8,
+                  0xA9]) + struct.pack('<H', (t1 - t0) * 32) + bytes([0x97, 0x01, 0xC8, 0xC8,     # size
+                  0xA9, 0x80, 0x00, 0x97, 0x01, 0xC8,
+                  0xA9]) + struct.pack('<H', 0x6000 + t0 * 16) + bytes([0x97, 0x01,            # VRAM word address
+                  0x22]) + qc + bytes([0x68, 0x68, 0x2B, 0x60])                              # JSL commit; PLA PLA PLD RTS
+    a = c1.put(code)
+    table = bytes(rom.orig[tbl:tbl + 2 * ncmd]) + struct.pack('<H', a & 0xFFFF)
+    t = c1.put(table)
+    rom.d[op:op + 2] = struct.pack('<H', t & 0xFFFF)
+    print('  tutorial command %#x restores sprite tiles %#x-%#x (routine C1:%04x, table C1:%04x)' % (
+        TUT_RESTORE_CMD, t0, t1 - 1, a & 0xFFFF, t & 0xFFFF))
+
+
 def tutorial_script(rom):
     tr = load_tsv_raw('tutorial.tsv')
     d = rom.orig
@@ -234,6 +279,8 @@ def tutorial_script(rom):
         english = {}
         new_ops = []
         for i, (c, payload) in enumerate(ops):
+            if c == 0x1D and TUT_RESTORE_CMD is not None:
+                new_ops.append((TUT_RESTORE_CMD, b''))   # re-upload window-text sprite tiles before each window
             if c in (1, 2):
                 key = '%d.%d' % (k, i)
                 if key not in tr:
@@ -459,7 +506,7 @@ def sprite_text(rom, cache):
     sheet = spritetext.Sheet(cache, S.GAME_SHEET, free=S.GAME_FREE)
     sheet.check_free()
     for t0, x0, x1, text in S.PAUSE_ROWS:
-        spritetext.repaint_row(sheet, t0, 10, x0, x1, text, x_text=8 - x0)
+        spritetext.repaint_row(sheet, t0, 10, x0, x1, text, x_text=getattr(S, 'PAUSE_TEXT_X', 8) - x0)
     B = S.BANNER
     strip = sheet.read_strip(B['t0'], 16, rows=2)
     strip[B['y0']:B['y1'], B['x0']:B['x1']] = B['bg']
@@ -767,13 +814,26 @@ def credit_pages(rom, cache):
     # keys are rows of the blob (0x80 bytes each); the C1 table points at rows 25-29 (volume certificate)
     table_rows = {struct.unpack_from('<H', rom.orig, V.RANK_TABLE + 2 * k)[0] // 0x80 for k in range(5)}
     assert table_rows <= set(titles), 'ranks.tsv misses a volume-certificate row'
+    # Vols. 1-5 (RANK_CENTRE_ON_JP): centre each title where the original Japanese title was centred in its row; the
+    # copier shows only the first RANK width cells (16 in Vols. 1-4, 18 later), read from C1 ('LDA #n-1; PHA' before it)
+    on_jp = getattr(V, 'RANK_CENTRE_ON_JP', False)
+    if on_jp:
+        cm = re.search(rb'\xa9(.)\x00\x48\xbd\x00\x30\x99\x00\x00', rom.orig[0x10000:0x20000], re.S)
+        width = cm.group(1)[0] + 1
+        if width < 18:   # Vols. 1-4 copy 16 cells: widen to 18 like Vol. 5 (same screen position) to fit English
+            rom.d[0x10000 + cm.start() + 1] = 0x11
+            width = 18
+    orig_map = lz.decompress(rom.orig, V.RANK_MAP_BLOB)[0]
     for k, en in titles.items():
         o = k * 0x80
         assert len(en) <= 16
         start = (16 - len(en)) // 2
+        if on_jp:
+            centre = getattr(V, 'RANK_ROW_CENTRE', 9.5)   # where the Japanese titles are centred; further right hides under the seal
+            start = max(0, min(width - len(en), int(round(centre - len(en) / 2))))
         cells = rank_font.cells(en)
         for half in (0, 1):
-            for c in range(16):
+            for c in range(width if on_jp else 16):
                 i = c - start
                 w = 0
                 if 0 <= i < len(cells) and cells[i] is not None:
@@ -833,6 +893,8 @@ def main(volume_dir, argv=None):
     if zlib.crc32(data) != V.ROM_CRC32:
         sys.exit('Unexpected ROM (CRC32 %08X, expected %08X): use %s' % (zlib.crc32(data), V.ROM_CRC32, V.ROM_NAME))
     rom = Rom(data)
+    global TUT_RESTORE_CMD
+    TUT_RESTORE_CMD = tutorial_dispatch(rom.orig)[2] if getattr(V, 'TUT_RESTORE_SPRITES', True) else None
     print('menu help text'); menu_help(rom)
     print('VWF font'); vwf_font(rom)
     print('puzzle names'); puzzle_names(rom)
@@ -846,6 +908,9 @@ def main(volume_dir, argv=None):
     print('credits'); credit_pages(rom, cache)
     print('certificates'); certificates(rom, cache)
     cache.commit()
+    if TUT_RESTORE_CMD is not None:
+        S = load_module(os.path.join(HERE, 'script', 'sprites.py'), 'sprites')
+        tutorial_restore_command(rom, c1, S.GAME_SHEET)
     rom.fix_checksum()
     os.makedirs(out_dir, exist_ok=True)
     open(out, 'wb').write(rom.d)

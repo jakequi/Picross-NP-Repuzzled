@@ -14,7 +14,7 @@ globals().update({k: v for k, v in vars(_v5).items() if not k.startswith('_')})
 
 # Vol. 5 frame -> Vol. 6 frame, for the frames the spec uses
 _MAP = {138: 131, 157: 150,                                       # tutorial chapter menu
-        302: 303, 304: 305, 305: 306, 306: 307, 307: 308, 308: 309, 309: 310, 310: 311, 315: 316,
+        302: 303, 304: 305, 305: 306, 306: 307, 307: 308, 308: 309, 309: 310, 310: 311, 311: 312, 315: 316,
         318: 319, 319: 320, 320: 321,                             # in-game windows
         175: 168, 176: 169, 177: 170, 178: 171, 179: 172, 180: 173, 181: 174, 182: 175,   # puzzle-select labels
         586: 615, 587: 616, 588: 617, 589: 618, 590: 619, 591: 620, 592: 621, 593: 622,   # seals, badges
@@ -27,6 +27,7 @@ def remap6(f):
 
 
 GAME_SHEET = 0x033DFB
+GAME_FREE = list(range(0x0C0, 0x0E0))         # 0x179-0x17C are not blank in the Vol. 6+ sheet
 BADGE_BLOB = 0x035671
 MENU_SHEET = 0x02686F
 PSEL_SHEET = 0x02B72A

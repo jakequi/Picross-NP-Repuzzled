@@ -64,6 +64,21 @@ Read this first when resuming on a new machine or in a new session.
 * `tools/autosolve.lua` uses Vol. 1 RAM addresses and does not work on Vol. 3+. `tools/padsolve.lua` finds the grid in
   RAM (stride 0x24) and presses d-pad/A (3 frames on, 9 off); set `PAD_EMPTY, PAD_FILL = 0x2A, 0x2B` for Vols. 6–8.
 
+## v2.2 fixes (issues #6, #7)
+* How to Play: its GAME OVER / Versus / ? Start demos load graphics over sprite tiles 0x80-0xDF and the tutorial never
+  reloads them, so English window text there turned to garbage after those pages. The build adds a tutorial command
+  (number = old command count: 0x27 in Vols. 1-5, 0x28 in 6-8; `tutorial_restore_command`) that re-decompresses the game
+  sheet and DMAs tiles 0xB0-0xDF, and inserts it before every window command (0x1D). The command table is relocated
+  to C1 free space. Test windows in the tutorial *after* the Versus chapter and the Basic Rules GAME OVER page.
+* Per-mode certificate rank titles were blank in Vol. 1 (only font tiles < 0x100 are uploaded there): Vols. 1-5 now use
+  `CREDIT_RECLAIM` + `RANK_GLYPH_LIMIT` like 6-8, `RANK_CENTRE_ON_JP` (centre at row cell 9.5, where the Japanese titles
+  sit; further right hides under the WELL DONE seal) and Vol. 1's 16-cell title copier is widened to 18 (as Vol. 5).
+* Pause menu: text starts at px 10 (`PAUSE_TEXT_X`; px 8 lost its left outline on some emulators), the HINT repaint
+  stops at px 47 (the blue "-5" starts at 48), and "BGM" is repainted in the same lettering; the BGM window header and
+  the ? End / Versus pause frames reuse those row tiles ("BGM?"). `PICROSS_BGM_STYLE=original` builds the original
+  lettering; the release ships the difference as optional .ips add-ons.
+* Extra safe sprite tiles for Vols. 1-5: 0x179-0x17D (blank, unused, not touched by Pro/Versus/tutorial; checked in VRAM).
+
 ## Rules learned the hard way
 * Issue #5 (fixed in v2.1): Vols. 2–8 keep an attract-demo badge (デモ) in game-sheet tiles 0x80-0x8F, drawn by code,
   not by a metasprite frame, so frame matching never saw it (`DEMO_BADGE` in vol2/vol3 sprites.py, inherited by 4–8).

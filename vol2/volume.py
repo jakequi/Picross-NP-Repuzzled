@@ -59,3 +59,6 @@ CREDIT_ATTR = {'T': 1, 'N': 5}
 CREDIT_CENTRE = 41
 RANK_MAP_BLOB = 0x04ACB7
 RANK_TABLE = 0x014FB6
+CREDIT_RECLAIM = True                              # reuse replaced rank-title/credit kana tiles (issue #7)
+RANK_GLYPH_LIMIT = 0x100                           # per-mode certificate uploads only font tiles < 0x100 (issue #7)
+RANK_CENTRE_ON_JP = True                           # centre rank titles where the Japanese ones were (issue #7)

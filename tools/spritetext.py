@@ -224,6 +224,10 @@ def rewrite_frame(rom, frame, sheet, remove, lines, alloc, keep=None):
     kept = [e for e in ents if not remove(e)]
     new = []
     for ln in lines:
+        if 'tiles' in ln:   # existing sheet tiles placed side by side (e.g. a repainted pause-row word)
+            for k, t in enumerate(ln['tiles']):
+                new.append(dict(x=ln['x'] + k * 8, y=ln['y'], tile=t, pal=ln['pal'], big=False, hf=False, vf=False))
+            continue
         img = text_strip(ln['text'], **ln.get('style', {}))
         tiles = sheet.alloc_strip(img, key=(ln['text'], img.shape[1], tuple(sorted(ln.get('style', {}).items()))))
         w = img.shape[1]

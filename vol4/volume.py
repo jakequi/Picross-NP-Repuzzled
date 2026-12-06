@@ -62,3 +62,6 @@ RANK_MAP_BLOB = 0x04AD09
 RANK_TABLE = 0x014FB8
 # Prize chr tiles left unreferenced by the Vol. 4 map (old "9" digit art; "11" reuses one tile) - usable for labels
 EXTRA_FREE = {0x042C16: [0x07, 0x08, 0x15, 0x16]}
+CREDIT_RECLAIM = True                              # reuse replaced rank-title/credit kana tiles (issue #7)
+RANK_GLYPH_LIMIT = 0x100                           # per-mode certificate uploads only font tiles < 0x100 (issue #7)
+RANK_CENTRE_ON_JP = True                           # centre rank titles where the Japanese ones were (issue #7)

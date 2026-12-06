@@ -9,6 +9,8 @@ GAME_SHEET = 0x03585E
 # Blank tiles in the in-game sheet that are never overwritten during play (checked against VRAM in a live
 # puzzle). Rows 0x180-0x1FF are streamed over during puzzles, so only the tutorial menu may use 0x1A0+.
 GAME_FREE = list(range(0x0C0, 0x0E0))
+# + blank, unused tiles below the streamed rows (0x180+): not touched by Professional, Versus or the tutorial demos
+GAME_FREE += list(range(0x179, 0x17E))
 # 0x0B0-0x0BF are blank in the sheet but Professional mode loads its clock/"Go!!" graphics there (issue #4), so only
 # windows Professional never shows (NON_PRO_FRAMES: the hint prompt, and the Ready? window in Vol. 2+) may use them.
 GAME_FREE_NOT_PRO = list(range(0x0B0, 0x0C0))
@@ -22,8 +24,18 @@ PAUSE_ROWS = [
     (0x100, 1, 70, 'GIVE UP'),   # ギブアップ
     (0x110, 1, 70, 'SAVE'),      # セーブ
     (0x130, 1, 70, 'STEREO'),    # ステレオ
-    (0x140, 1, 52, 'HINT'),      # ヒント (keeps the blue -5)
+    (0x140, 1, 47, 'HINT'),      # ヒント (keeps the blue -5: its minus starts at px 48, issue #6)
 ]
+# Text starts 2 px into tile 1 of each row: at px 8 its left outline was clipped on some emulators (issue #7)
+PAUSE_TEXT_X = 10
+
+# "BGM" in the same style as the other menu words (issue #6). The original spaced "B  G  M" letters are shared with the
+# BGM window header ("B G M ?") and the ? End / Versus pause frames, so those are redrawn too ("BGM?", "BGM").
+# Build with PICROSS_BGM_STYLE=original to keep the original letters (optional add-on patches).
+import os as _os
+BGM_INLINE = _os.environ.get('PICROSS_BGM_STYLE', '') != 'original'
+if BGM_INLINE:
+    PAUSE_ROWS.append((0x120, 1, 70, 'BGM'))       # ＢＧＭ
 
 # Window tiles (PICROSS header, frame, pen, shadow, '?' icon) are never removed.
 WINDOW_TILES = {0x0F9, 0x0F8, 0x0E8, 0x075, 0x055, 0x13E, 0x13F, 0x14A,
@@ -46,6 +58,16 @@ FRAMES = {
     314: (None, [dict(y=12, text='SAVED!', pal=OPTION, cx=CX)]),
     317: (None, [dict(y=-1, text='? START?', pal=PROMPT, cx=CX), dict(y=15, text='YES', pal=OPTION, cx=CX), dict(y=31, text='NO', pal=OPTION, cx=CX)]),
 }
+if BGM_INLINE:
+    # header "BGM?" = the repainted pause-row tiles (same lettering, no new tiles) + a one-tile "?"
+    # ("?" listed first: earlier entries draw in front, and tile 0x123's white background overlaps it)
+    FRAMES[305] = ([-1, 31], [dict(y=-1, text='?', pal=PROMPT, x=9),
+                              dict(y=-1, tiles=[0x121, 0x122, 0x123], pal=PROMPT, x=-6),
+                              dict(y=31, text='OFF', pal=OPTION, cx=CX)])
+    # these frames show the pause rows as single tiles (row tile 0x1n1 at x=-24): reuse the repainted "BGM" row tiles
+    FRAMES[308] = ([7, 23], [dict(y=7, tiles=[0x121, 0x122, 0x123], pal=OPTION, x=-24),
+                             dict(y=23, text='END', pal=OPTION, x=-16)])
+    FRAMES[310] = ([15], [dict(y=15, tiles=[0x121, 0x122, 0x123], pal=OPTION, x=-24)])
 
 # How-to-play chapter menu (built from single kana tiles; transparent background).
 _T = dict(bg=0)
