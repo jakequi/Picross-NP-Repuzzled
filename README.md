@@ -89,7 +89,7 @@ finished volume.
 Everything Japanese in the game, verified screen by screen in an emulator:
 
 * Title tagline, save-file panels (New Game / Continue / Copy / Erase), main menu, help lines, CLEAR stamps, menu tabs
-* All 122 puzzle names (checked against each puzzle's solution picture), puzzle-select and in-game mode labels
+* All 120 puzzle names (checked against each puzzle's solution picture), puzzle-select and in-game mode labels
 * In-game windows: hint prompt, pause menu, Give Up / Save / BGM / Stereo / ? Start / Confirm, "Saved!"
 * The complete How to Play tutorial (Basic Rules, Handy Features, ? Start, 2-Player, Versus)
 * Special (特集) landmark descriptions, the prize-contest screen (address card, deadline, rules)
@@ -98,7 +98,7 @@ Everything Japanese in the game, verified screen by screen in an emulator:
 
 The stylised ピクロス logo artwork is left as is.
 
-**Vol. 2** has the same coverage: all 122 puzzle names (including the Yoshi's Island characters in
+**Vol. 2** has the same coverage: all 120 puzzle names (including the Yoshi's Island characters in
 Character mode, with their official English names), the tutorial, the new "Ready?" window
 (Start / Use a Hint / Cancel), the Versus round picker, the prize contest, certificate and credits.
 
@@ -109,7 +109,7 @@ Character mode, with their official English names), the tutorial, the new "Ready
 **Vol. 5** has the same coverage, with The Legend of Zelda: Ocarina of Time characters in Character mode
 (official English names).
 
-**Vol. 6–8** (the 2000 "renewal" issues, 242 puzzles each: 122 new ones plus a 120-puzzle selection from Vols. 1–5
+**Vol. 6–8** (the 2000 "renewal" issues, 240 puzzles each: 120 new ones plus a 120-puzzle selection from Vols. 1–5
 that unlocks after clearing everything) have the same coverage, plus the new Logic / Hunch Versus modes and the
 gift-puzzle message. Character mode: Super Mario 64 (Vol. 6), Wario Land II (Vol. 7; most of its enemies never got
 official English names, so the MarioWiki or romanised names are used), Donkey Kong (Vol. 8).
