@@ -40,42 +40,42 @@ Use any BPS patcher (e.g. [Floating IPS](https://www.smwcentral.net/?p=section&a
 **Vol. 1** — source ROM (No-Intro): `Picross NP Vol. 1 (Japan) (Rev 1) (NP).sfc`
 * size 1,048,576 bytes, no copier header
 * CRC32 `E6F29429`, SHA-1 `75b2b639e73775f1709059a8b1b63f61983de0e8`
-* patched result: CRC32 `2EB731FE`, SHA-1 `421d6b903c7ce799e9a81f2dfa2b7903c42d0658`
+* patched result: CRC32 `88E2083A`, SHA-1 `b2f21a3662806ebfa151f4d784a6f78041f4ddee`
 
 **Vol. 2** — source ROM (No-Intro): `Picross NP Vol. 2 (Japan) (Rev 1) (NP).sfc`
 * size 1,048,576 bytes, no copier header
 * CRC32 `1DF8A75C`, SHA-1 `dbad4ed4f1c4bb54bf44223833c056179c4cc4f2`
-* patched result: CRC32 `D4BBD1B5`, SHA-1 `4903caa98159577b88a1f9c8484c99522f19b08c`
+* patched result: CRC32 `01AC4646`, SHA-1 `b2eefb919d1642e2206e4c118545e5f952941ecc`
 
 **Vol. 3** — source ROM (No-Intro): `Picross NP Vol. 3 (Japan) (Rev 1) (NP).sfc`
 * size 1,048,576 bytes, no copier header
 * CRC32 `717243E7`, SHA-1 `456d8a187edd2f35731f58656b94fcaf65daae40`
-* patched result: CRC32 `75236B71`, SHA-1 `ccb786f6ba6bb5437b431f6133b4c543722fd948`
+* patched result: CRC32 `E4FDF40E`, SHA-1 `a15970b84fd61cb9e7c1c2f7e34b2da7568a5004`
 
 **Vol. 4** — source ROM (No-Intro): `Picross NP Vol. 4 (Japan) (Rev 1) (NP).sfc`
 * size 1,048,576 bytes, no copier header
 * CRC32 `696778FA`, SHA-1 `2239de70d257f0d66d21dddd716d3cc9413523ee`
-* patched result: CRC32 `E9F392EC`, SHA-1 `d85bc948a63965a758b7ae5d6c0dcf27d21338cf`
+* patched result: CRC32 `0E102DCB`, SHA-1 `677199e55d9f8b93cc7ea575ed0b12097779ec4c`
 
 **Vol. 5** — source ROM (No-Intro): `Picross NP Vol. 5 (Japan) (Rev 1) (NP).sfc`
 * size 1,048,576 bytes, no copier header
 * CRC32 `5AC117C9`, SHA-1 `4f7c151ee6d3e0735dbe55d4958942aa9003909c`
-* patched result: CRC32 `0C6C275E`, SHA-1 `eb15801404e0ff1884368530f17c10aec8f71bba`
+* patched result: CRC32 `133326CF`, SHA-1 `e244a82e68294237d82b3d450aedb5d90356cb1e`
 
 **Vol. 6** — source ROM (No-Intro): `Picross NP Vol. 6 (Japan) (Rev 1) (NP).sfc`
 * size 1,572,864 bytes, no copier header
 * CRC32 `B1D6A070`, SHA-1 `a13cf604a0667541d7fbb8e139f808dfc83dbb07`
-* patched result: CRC32 `61AFD19D`, SHA-1 `c3452c389b0c37842e571b0b832aed88e3d719b8`
+* patched result: CRC32 `6691A8D4`, SHA-1 `8eff8864f0d80c5e87db7308a44748b9b58ed18a`
 
 **Vol. 7** — source ROM (No-Intro): `Picross NP Vol. 7 (Japan) (Rev 1) (NP).sfc`
 * size 1,572,864 bytes, no copier header
 * CRC32 `2528D5A0`, SHA-1 `8870889c042b21d2a5a1fc2fed4dc8803d829b0b`
-* patched result: CRC32 `E2987002`, SHA-1 `240b8d6e6aa9de372e64a328e1f360a4b1674206`
+* patched result: CRC32 `1AAFE3FA`, SHA-1 `3ec763b7fb27a63e50d55ba954c0330110be0255`
 
 **Vol. 8** — source ROM (No-Intro): `Picross NP Vol. 8 (Japan) (Rev 1) (NP).sfc`
 * size 1,572,864 bytes, no copier header
 * CRC32 `2FBEEA6E`, SHA-1 `b34537a0efdae9cf25eab0e3c4f4dd802a98a63b`
-* patched result: CRC32 `A9A1340E`, SHA-1 `f00dbff4fc5ed6065b394ee8e76c370022b4027e`
+* patched result: CRC32 `CEF098BD`, SHA-1 `10830d2931fc5e598fa2fc2a03db5fb5ef009b3e`
 
 **Optional: original BGM lettering.** The patches show "BGM" in the same lettering as the other pause-menu words.
 If you prefer the game's original spaced "B  G  M", apply the matching `Picross_NP_VolN_English_Original_BGM.ips`

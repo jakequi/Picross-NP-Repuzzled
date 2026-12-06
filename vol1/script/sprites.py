@@ -61,7 +61,7 @@ FRAMES = {
 if BGM_INLINE:
     # header "BGM?" = the repainted pause-row tiles (same lettering, no new tiles) + a one-tile "?"
     # ("?" listed first: earlier entries draw in front, and tile 0x123's white background overlaps it)
-    FRAMES[305] = ([-1, 31], [dict(y=-1, text='?', pal=PROMPT, x=9),
+    FRAMES[305] = ([-1, 31], [dict(y=-1, text='?', pal=PROMPT, x=9, style=dict(bg=0)),   # transparent: must not cover the M
                               dict(y=-1, tiles=[0x121, 0x122, 0x123], pal=PROMPT, x=-6),
                               dict(y=31, text='OFF', pal=OPTION, cx=CX)])
     # these frames show the pause rows as single tiles (row tile 0x1n1 at x=-24): reuse the repainted "BGM" row tiles
