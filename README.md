@@ -81,6 +81,8 @@ Use any BPS patcher (e.g. [Floating IPS](https://www.smwcentral.net/?p=section&a
 If you prefer the game's original spaced "B  G  M", apply the matching `Picross_NP_VolN_English_Original_BGM.ips`
 (release asset `Picross_NP_Optional_Original_BGM.zip`) on top of the patched ROM.
 
+![BGM lettering: default vs optional original](https://raw.githubusercontent.com/jakequi/Picross-NP-Repuzzled/screenshots/bgm-styles.png)
+
 Releases are numbered for the whole project: each GitHub release contains the current patch for every
 finished volume.
 
